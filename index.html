@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Mágica - Inicio</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href='https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Poppins:wght@400;600&display=swap' rel='stylesheet'>
+  <style>
+    /* Carrito lateral */
+    #carrito-fondo {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.5); opacity:0; pointer-events:none;
+      transition:opacity 0.3s ease; z-index:1500;
+    }
+    #carrito-fondo.show { opacity:1; pointer-events:auto; }
+
+    #carrito-panel {
+      position:fixed; top:0; right:-400px; width:350px; height:100%;
+      background:#222; box-shadow:-4px 0 15px rgba(0,0,0,0.5);
+      z-index:2000; transition:right 0.3s ease; display:flex; flex-direction:column;
+    }
+    #carrito-panel.show { right:0; }
+
+    .carrito-contenido {
+      padding:20px; height:100%; display:flex; flex-direction:column; overflow-y:auto;
+      color:#fff;
+    }
+    .carrito-contenido .cerrar {
+      align-self:flex-end; cursor:pointer; font-size:24px; color:#fff; margin-bottom:10px;
+    }
+    .carrito-contenido li { margin-bottom:10px; }
+    .carrito-contenido button { margin-left:10px; padding:3px 6px; border:none; border-radius:4px; background:red; color:#fff; cursor:pointer; }
+
+    /* VIDEO CON MARCO VIOLETA */
+    .video-container {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+      padding: 0; /* sin padding extra */
+      border: 5px solid #8e44ad; /* borde morado */
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(142, 68, 173, 0.7), 0 0 60px rgba(142, 68, 173, 0.3);
+      background: rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .video-container iframe {
+      border-radius: 10px;
+      width: 100%;   /* ancho completo */
+      height: 400px; /* altura ajustable */
+    }
+  </style>
+</head>
+<body>
+  <button id="modo-btn">🌙</button>
+  <div class="video-background">
+    <video autoplay muted loop id="bg-video">
+      <source src="https://cdn.coverr.co/videos/coverr-stars-in-the-night-sky-7541/1080p.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <header>
+    <h1>✨ Tienda Mágica de Harry Potter ✨</h1>
+    <nav>
+      <a href="index.html">Inicio</a>
+      <a href="productos.html">Productos</a>
+      <a href="nosotros.html">Nosotros</a>
+      <a href="contacto.html">Contacto</a>
+      <span id="carrito" onclick="abrirCarrito()">🛒 (0)</span>
+    </nav>
+  </header>
+
+  <main class="home">
+    <h2>Bienvenido a la Tienda Mágica</h2>
+    <p>Descubre artículos únicos del mundo de Harry Potter. Varitas, escobas, capas y mucho más 🪄.</p>
+
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/VyHV0BRtdxo"
+        title="Harry Potter Trailer"
+        frameborder="0"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 Tienda Mágica | Proyecto escolar</p>
+  </footer>
+
+  <!-- CARRITO LATERAL -->
+  <div id="carrito-fondo" onclick="cerrarCarrito()"></div>
+  <div id="carrito-panel">
+    <div class="carrito-contenido" onclick="event.stopPropagation()">
+      <span class="cerrar" onclick="cerrarCarrito()">×</span>
+      <h2>Tu Carrito</h2>
+      <ul id="lista-carrito"></ul>
+      <p id="total-carrito"><strong>Total: $0</strong></p>
+      <button onclick="cerrarCarrito()" style="padding:8px 12px; border:none; border-radius:6px; cursor:pointer; background:gold; color:#000;">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // Modo día/noche
+    const btnModo = document.getElementById('modo-btn');
+    const bodyEl = document.body;
+    const bgVideo = document.getElementById('bg-video');
+    let modo = localStorage.getItem('modo') || 'noche';
+    aplicarModo();
+    btnModo.onclick = () => {
+      modo = (modo==='noche')?'dia':'noche';
+      localStorage.setItem('modo', modo);
+      aplicarModo();
+    }
+    function aplicarModo(){
+      if(modo==='dia'){
+        btnModo.textContent='☀️';
+        bodyEl.classList.add('dia');
+        bodyEl.classList.remove('noche');
+        bgVideo.src='https://cdn.coverr.co/videos/coverr-blue-sky-clouds-7561/1080p.mp4';
+      } else {
+        btnModo.textContent='🌙';
+        bodyEl.classList.add('noche');
+        bodyEl.classList.remove('dia');
+        bgVideo.src='https://cdn.coverr.co/videos/coverr-stars-in-the-night-sky-7541/1080p.mp4';
+      }
+      bgVideo.load();
+    }
+
+    // CARRITO CON LOCALSTORAGE
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    const carritoIcono = document.getElementById('carrito');
+
+    function agregarAlCarrito(nombre, precio){
+      carrito.push({nombre, precio});
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      actualizarCarrito();
+    }
+
+    function actualizarCarrito(){
+      carritoIcono.textContent = `🛒 (${carrito.length})`;
+      actualizarListaCarrito();
+    }
+
+    function abrirCarrito(){
+      document.getElementById('carrito-panel').classList.add('show');
+      document.getElementById('carrito-fondo').classList.add('show');
+      actualizarListaCarrito();
+    }
+
+    function cerrarCarrito(){
+      document.getElementById('carrito-panel').classList.remove('show');
+      document.getElementById('carrito-fondo').classList.remove('show');
+    }
+
+    function actualizarListaCarrito(){
+      const listaCarrito = document.getElementById('lista-carrito');
+      const totalCarrito = document.getElementById('total-carrito');
+      listaCarrito.innerHTML = '';
+      let total = 0;
+      carrito.forEach((item,index)=>{
+        total += item.precio;
+        const li = document.createElement('li');
+        li.innerHTML = `${item.nombre} - $${item.precio} <button onclick="eliminarDelCarrito(${index})">Eliminar</button>`;
+        listaCarrito.appendChild(li);
+      });
+      totalCarrito.innerHTML = `<strong>Total: $${total}</strong>`;
+    }
+
+    function eliminarDelCarrito(index){
+      carrito.splice(index,1);
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+      actualizarCarrito();
+    }
+
+    // Actualizar carrito al cargar la página
+    actualizarCarrito();
+  </script>
+</body>
+</html>

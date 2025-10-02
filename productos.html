@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Productos - Tienda Mágica</title>
+<link rel="stylesheet" href="style.css" />
+<link href='https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Poppins:wght@400;600&display=swap' rel='stylesheet'>
+<style>
+  body { font-family:'Poppins', sans-serif; margin:0; background:#111; color:#fff; }
+  .productos { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; padding:20px; }
+  .articulo {
+    border:1px solid #ccc;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+    width:220px;
+    background:rgba(255,255,255,0.05);
+    transition:0.3s;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-sizing:border-box;
+    word-wrap:break-word;
+  }
+  .articulo img { width:180px; height:180px; object-fit:contain; margin-bottom:10px; }
+  .articulo:hover { transform:translateY(-10px); box-shadow:0 0 15px gold; cursor:pointer; }
+  .producto-link {
+    text-decoration:none;
+    color:#fff;
+    background-color:#4b0082;
+    padding:8px 12px;
+    border-radius:6px;
+    display:inline-block;
+    margin-top:8px;
+    white-space:nowrap;
+  }
+  .producto-link:hover { background-color:gold; color:#000; }
+  .agregar-carrito {
+    background-color:#228B22;
+    color:#fff;
+    border:none;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .agregar-carrito:hover { background-color:#32CD32; }
+  .titulo-boton { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+
+  /* Modal expandible con animación */
+  .modal {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:fixed;
+    z-index:1000;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background-color:rgba(0,0,0,0.7);
+    backdrop-filter:blur(5px);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s ease;
+  }
+
+  .modal-contenido {
+    background-color:#222;
+    padding:20px;
+    border-radius:12px;
+    width:80%;
+    max-width:400px;
+    color:#fff;
+    position:relative;
+    text-align:center;
+    transform:scale(0.5);
+    opacity:0;
+    transition:transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .modal.show {
+    opacity:1;
+    pointer-events:auto;
+  }
+  .modal.show .modal-contenido {
+    transform:scale(1);
+    opacity:1;
+  }
+  .modal.cerrando .modal-contenido {
+    transform:scale(0.5);
+    opacity:0;
+  }
+
+  .modal img {
+    width:100%;
+    max-height:300px;
+    object-fit:contain;
+    margin-bottom:10px;
+  }
+
+  .cerrar {
+    position:absolute;
+    top:10px;
+    right:15px;
+    color:#fff;
+    font-size:24px;
+    font-weight:bold;
+    cursor:pointer;
+  }
+
+  /* CARRITO LATERAL */
+  #carrito-fondo {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.3s ease;
+    z-index:1500;
+  }
+  #carrito-fondo.show { opacity:1; pointer-events:auto; }
+
+  #carrito-panel {
+    position:fixed;
+    top:0;
+    right:-400px;
+    width:350px;
+    height:100%;
+    background:#222;
+    box-shadow:-4px 0 15px rgba(0,0,0,0.5);
+    z-index:2000;
+    transition:right 0.3s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  #carrito-panel.show { right:0; }
+
+  .carrito-contenido {
+    padding:20px;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    color:#fff;
+  }
+  .carrito-contenido .cerrar {
+    align-self:flex-end;
+    cursor:pointer;
+    font-size:24px;
+    color:#fff;
+    margin-bottom:10px;
+  }
+</style>
+</head>
+<body>
+<button id="modo-btn">🌙</button>
+
+<header>
+  <h1>Productos</h1>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="productos.html">Productos</a>
+    <a href="nosotros.html">Nosotros</a>
+    <a href="contacto.html">Contacto</a>
+    <span id="carrito" onclick="abrirCarrito()">🛒 (0)</span>
+  </nav>
+</header>
+
+<main>
+  <div class="productos">
+  <!-- Varita -->
+  <div class="articulo">
+    <img src="https://img1.picmix.com/output/stamp/normal/6/1/3/3/2523316_f1bcb.gif" alt="Varita Mágica">
+    <div class="titulo-boton">
+      <h2>Varita Mágica</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Varita Mágica',150)">🛒</button>
+    </div>
+    <p>Perfecta para tus hechizos y aventuras mágicas.</p>
+    <p><strong>$150</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-varita'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Sombrero -->
+  <div class="articulo">
+    <img src="https://www.gifss.com/profesiones/magos/magos-08.gif" alt="Sombrero Seleccionador">
+    <div class="titulo-boton">
+      <h2>Sombrero Seleccionador</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Sombrero Seleccionador',200)">🛒</button>
+    </div>
+    <p>Descubre a qué casa de Hogwarts perteneces.</p>
+    <p><strong>$200</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-sombrero'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Escoba -->
+  <div class="articulo">
+    <img src="https://fbi.cults3d.com/uploaders/44214779/illustration-file/c23d15f3-bc67-4fd2-b1dc-972233cdadc8/firefox_8h0qUrqOWL.gif" alt="Escoba Voladora">
+    <div class="titulo-boton">
+      <h2>Escoba Voladora</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Escoba Voladora',250)">🛒</button>
+    </div>
+    <p>Vuela por el mundo mágico con total libertad.</p>
+    <p><strong>$250</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-escoba'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Capa -->
+  <div class="articulo">
+    <img src="https://static.vecteezy.com/system/resources/previews/048/880/611/non_2x/black-hooded-cloak-isolated-transparent-background-free-png.png" alt="Capa de Invisibilidad">
+    <div class="titulo-boton">
+      <h2>Capa de Invisibilidad</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Capa de Invisibilidad',300)">🛒</button>
+    </div>
+    <p>Hazte invisible en tus aventuras mágicas.</p>
+    <p><strong>$300</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-capa'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Caldero -->
+  <div class="articulo">
+    <img src="https://i.gifer.com/origin/41/41343fffd05ce33db89cfb344b87e550_w200.gif" alt="Caldero Mágico">
+    <div class="titulo-boton">
+      <h2>Caldero Mágico</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Caldero Mágico',180)">🛒</button>
+    </div>
+    <p>Prepara pociones como un verdadero hechicero.</p>
+    <p><strong>$180</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-caldero'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Poción -->
+  <div class="articulo">
+    <img src="https://fbi.cults3d.com/uploaders/43546455/illustration-file/5c92a798-58eb-415d-8b97-2119c9fadcaa/firefox_BkSPPB6uWQ.gif" alt="Poción Mágica">
+    <div class="titulo-boton">
+      <h2>Poción Mágica</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Poción Mágica',100)">🛒</button>
+    </div>
+    <p>Recupera energía y fuerza con esta poción especial.</p>
+    <p><strong>$100</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-pocion'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Libro -->
+  <div class="articulo">
+    <img src="https://i.pinimg.com/originals/fb/30/d3/fb30d3329f7d6a6320277bcc5f0c5d19.gif" alt="Libro de Hechizos">
+    <div class="titulo-boton">
+      <h2>Libro de Hechizos</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Libro de Hechizos',120)">🛒</button>
+    </div>
+    <p>Aprende nuevos hechizos y encantamientos.</p>
+    <p><strong>$120</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-libro'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Moneda -->
+  <div class="articulo">
+    <img src="https://greenhydromotioncoin.com/wp-content/uploads/2024/04/compressed-unscreen.gif" alt="Moneda Dorada">
+    <div class="titulo-boton">
+      <h2>Moneda Dorada</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Moneda Dorada',50)">🛒</button>
+    </div>
+    <p>Artículo coleccionable del mundo mágico.</p>
+    <p><strong>$50</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-moneda'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Reloj -->
+  <div class="articulo">
+    <img src="https://img1.picmix.com/output/stamp/thumb/2/9/6/3/1503692_69840.gif" alt="Reloj Mágico">
+    <div class="titulo-boton">
+      <h2>Reloj Mágico</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Reloj Mágico',220)">🛒</button>
+    </div>
+    <p>Controla el tiempo de tus aventuras mágicas.</p>
+    <p><strong>$220</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-reloj'); return false;">Ver producto</a>
+  </div>
+
+  <!-- Piedra -->
+  <div class="articulo">
+    <img src="https://videos.cults3d.com/idDhVpjVrpdlei3PKS8uvVxF7jo=/516x516/filters:no_upscale()/https://fbi.cults3d.com/uploaders/18609723/illustration-file/b993f038-e0e3-4add-86ee-3b612427bd44/cryst5.gif" alt="Piedra Filosofal">
+    <div class="titulo-boton">
+      <h2>Piedra Filosofal</h2>
+      <button class="agregar-carrito" onclick="agregarAlCarrito('Piedra Filosofal',500)">🛒</button>
+    </div>
+    <p>Objeto legendario con poderes increíbles.</p>
+    <p><strong>$500</strong></p>
+    <a class="producto-link" onclick="abrirModal('modal-piedra'); return false;">Ver producto</a>
+  </div>
+</div>
+
+  <!-- MODALES -->
+  <!-- Varita -->
+  <div id="modal-varita" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-varita')">×</span>
+      <h2>Varita Mágica</h2>
+      <img src="https://png.pngtree.com/png-vector/20240723/ourmid/pngtree-magic-wand-png-image_13213904.png" alt="Varita Mágica">
+      <p>Perfecta para tus hechizos y aventuras mágicas.</p>
+      <p><strong>$150</strong></p>
+    </div>
+  </div>
+  <!-- Sombrero -->
+  <div id="modal-sombrero" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-sombrero')">×</span>
+      <h2>Sombrero Seleccionador</h2>
+      <img src="https://static.vecteezy.com/system/resources/previews/009/305/106/non_2x/magician-hat-clipart-design-illustration-free-png.png" alt="Sombrero Seleccionador">
+      <p>Descubre a qué casa de Hogwarts perteneces.</p>
+      <p><strong>$200</strong></p>
+    </div>
+  </div>
+  <!-- Escoba -->
+  <div id="modal-escoba" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-escoba')">×</span>
+      <h2>Escoba Voladora</h2>
+      <img src="https://static.vecteezy.com/system/resources/thumbnails/047/300/585/small/cartoon-witch-broom-isolated-on-transparent-background-generative-ai-free-png.png" alt="Escoba Voladora">
+      <p>Vuela por el mundo mágico con total libertad.</p>
+      <p><strong>$250</strong></p>
+    </div>
+  </div>
+  <!-- Capa -->
+  <div id="modal-capa" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-capa')">×</span>
+      <h2>Capa de Invisibilidad</h2>
+      <img src="https://png.pngtree.com/png-vector/20240726/ourmid/pngtree-realistic-black-cape-cloak-png-image_13223632.png" alt="Capa de Invisibilidad">
+      <p>Hazte invisible en tus aventuras mágicas.</p>
+      <p><strong>$300</strong></p>
+    </div>
+  </div>
+  <!-- Caldero -->
+  <div id="modal-caldero" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-caldero')">×</span>
+      <h2>Caldero Mágico</h2>
+      <img src="https://png.pngtree.com/png-vector/20240612/ourmid/pngtree-cartoon-halloween-cauldron-png-image_12715105.png" alt="Caldero Mágico">
+      <p>Prepara pociones como un verdadero hechicero.</p>
+      <p><strong>$57.89</strong></p>
+    </div>
+  </div>
+  <!-- Poción -->
+  <div id="modal-pocion" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-pocion')">×</span>
+      <h2>Poción Mágica</h2>
+      <img src="https://preview.redd.it/one-drop-3d-realistic-potion-prop-model-v0-69rf6xfrppua1.jpg?width=640&crop=smart&auto=webp&s=d4d064d36a7520ed4ca4578dd8be9616d23174dc" alt="Poción Mágica">
+      <p>Recupera energía y fuerza con esta poción especial.</p>
+      <p><strong>$100</strong></p>
+    </div>
+  </div>
+  <!-- Libro -->
+  <div id="modal-libro" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-libro')">×</span>
+      <h2>Libro de Hechizos</h2>
+      <img src="https://png.pngtree.com/png-clipart/20250126/original/pngtree-classic-old-mystery-book-with-mysterious-aura-png-image_19837988.png" alt="Libro de Hechizos">
+      <p>Aprende nuevos hechizos y encantamientos.</p>
+      <p><strong>$120</strong></p>
+    </div>
+  </div>
+  <!-- Moneda -->
+  <div id="modal-moneda" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-moneda')">×</span>
+      <h2>Moneda Dorada</h2>
+      <img src="https://png.pngtree.com/png-vector/20250905/ourmid/pngtree-golden-coin-icon-with-engraved-star-metallic-shine-high-resolution-realistic-png-image_17370007.webp" alt="Moneda Dorada">
+      <p>Artículo coleccionable del mundo mágico.</p>
+      <p><strong>$50</strong></p>
+    </div>
+  </div>
+  <!-- Reloj -->
+  <div id="modal-reloj" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-reloj')">×</span>
+      <h2>Reloj Mágico</h2>
+      <img src="https://png.pngtree.com/png-clipart/20230913/original/pngtree-clock-clipart-the-clock-in-the-style-of-alien-astronomy-theme-png-image_11075050.png" alt="Reloj Mágico">
+      <p>Controla el tiempo de tus aventuras mágicas.</p>
+      <p><strong>$22</strong></p>
+    </div>
+  </div>
+  <!-- Piedra -->
+  <div id="modal-piedra" class="modal">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal('modal-piedra')">×</span>
+      <h2>Piedra Filosofal</h2>
+      <img src="https://static.wikia.nocookie.net/esharrypotter/images/b/bf/Piedra_Filosofal_PM.jpg/revision/latest/scale-to-width-down/1200?cb=20180123212148" alt="Piedra Filosofal">
+      <p>Objeto legendario con poderes increíbles.</p>
+      <p><strong>$45.95</strong></p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2025 Tienda Mágica</p>
+</footer>
+
+<!-- CARRITO LATERAL (integrado tal cual como en "nosotros") -->
+<div id="carrito-fondo" onclick="cerrarCarrito()"></div>
+<div id="carrito-panel">
+  <div class="carrito-contenido" onclick="event.stopPropagation()">
+    <span class="cerrar" onclick="cerrarCarrito()">×</span>
+    <h2>Tu Carrito</h2>
+    <ul id="lista-carrito"></ul>
+    <p id="total-carrito"><strong>Total: $0</strong></p>
+    <button onclick="cerrarCarrito()" style="padding:8px 12px; border:none; border-radius:6px; cursor:pointer; background:gold; color:#000;">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // Modo día/noche
+  const btnModo = document.getElementById('modo-btn');
+  const bodyEl = document.body;
+  let modo = localStorage.getItem('modo') || 'noche';
+  aplicarModo();
+
+  btnModo.onclick = () => {
+    modo = (modo==='noche')?'dia':'noche';
+    localStorage.setItem('modo', modo);
+    aplicarModo();
+  }
+
+  function aplicarModo(){
+    if(modo==='dia'){
+      btnModo.textContent='☀️';
+      bodyEl.classList.add('dia');
+      bodyEl.classList.remove('noche');
+    } else {
+      btnModo.textContent='🌙';
+      bodyEl.classList.add('noche');
+      bodyEl.classList.remove('dia');
+    }
+  }
+
+  // Carrito con localStorage
+  let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+  const carritoIcono = document.getElementById('carrito');
+
+  function agregarAlCarrito(nombre, precio){
+    carrito.push({nombre, precio});
+    localStorage.setItem('carrito', JSON.stringify(carrito));
+    actualizarCarrito();
+  }
+
+  function actualizarCarrito(){
+    carritoIcono.textContent = `🛒 (${carrito.length})`;
+    actualizarListaCarrito();
+  }
+
+  function abrirCarrito(){
+    document.getElementById('carrito-panel').classList.add('show');
+    document.getElementById('carrito-fondo').classList.add('show');
+    actualizarListaCarrito();
+  }
+
+  function cerrarCarrito(){
+    document.getElementById('carrito-panel').classList.remove('show');
+    document.getElementById('carrito-fondo').classList.remove('show');
+  }
+
+  function actualizarListaCarrito(){
+    const listaCarrito = document.getElementById('lista-carrito');
+    const totalCarrito = document.getElementById('total-carrito');
+    listaCarrito.innerHTML = '';
+    let total = 0;
+    carrito.forEach((item,index)=>{
+      total += item.precio;
+      const li = document.createElement('li');
+      li.style.marginBottom='10px';
+      li.innerHTML = `${item.nombre} - $${item.precio} <button onclick="eliminarDelCarrito(${index})" style="margin-left:10px; padding:3px 6px; border:none; border-radius:4px; background:red; color:#fff; cursor:pointer;">Eliminar</button>`;
+      listaCarrito.appendChild(li);
+    });
+    totalCarrito.innerHTML = `<strong>Total: $${total}</strong>`;
+  }
+
+  function eliminarDelCarrito(index){
+    carrito.splice(index,1);
+    localStorage.setItem('carrito', JSON.stringify(carrito));
+    actualizarCarrito();
+  }
+
+  // Cargar carrito al iniciar
+  actualizarCarrito();
+
+  // Modales productos
+  function abrirModal(id){
+    const modal = document.getElementById(id);
+    modal.classList.remove('cerrando');
+    modal.classList.add('show');
+
+    const cerrarFuera = (e) => {
+      if(e.target === modal){
+        cerrarModal(id);
+        modal.removeEventListener('click', cerrarFuera);
+      }
+    }
+    modal.addEventListener('click', cerrarFuera);
+  }
+
+  function cerrarModal(id){
+    const modal = document.getElementById(id);
+    modal.classList.add('cerrando');
+    setTimeout(()=>{
+      modal.classList.remove('show','cerrando');
+    },300);
+  }
+</script>
+</body>
+</html>
